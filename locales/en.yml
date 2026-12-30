@@ -71,6 +71,10 @@ tools:
     text: Text
     data: Data
 
+  card-cashback-picker:
+    title: Card cashback picker
+    description: Find which bank card gives the best cashback after foreign fees.
+
   password-strength-analyser:
     title: Password strength analyser
     description: Discover the strength of your password with this client-side-only password strength analyser and crack time estimation tool.

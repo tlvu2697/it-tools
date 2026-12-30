@@ -10,13 +10,24 @@ import IconsResolver from 'unplugin-icons/resolver';
 import Icons from 'unplugin-icons/vite';
 import { NaiveUiResolver } from 'unplugin-vue-components/resolvers';
 import Components from 'unplugin-vue-components/vite';
-import { defineConfig } from 'vite';
+import { type ProxyOptions, defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import markdown from 'vite-plugin-vue-markdown';
 import svgLoader from 'vite-svg-loader';
 import { configDefaults } from 'vitest/config';
 
 const baseUrl = process.env.BASE_URL ?? '/';
+
+const proxy: Record<string, ProxyOptions> = {
+  '/api/mcc': {
+    target: 'https://rcgv.vn',
+    changeOrigin: true,
+    rewrite: path => path.replace('/api/mcc', '/wp-json/rv/v1/mcc'),
+    // shortcut: Referer agreed with rcgv.vn as a stopgap, replace once they ship permanent access
+    headers: { Referer: 'rcgv.vn' },
+    configure: server => server.on('proxyReq', request => request.removeHeader('cookie')),
+  },
+};
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -99,6 +110,8 @@ export default defineConfig({
     Unocss(),
   ],
   base: baseUrl,
+  server: { proxy },
+  preview: { proxy },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
