@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useStorage } from '@vueuse/core';
 import { fetchRates, getMccCategory, getOffers, getSheetId, isUnknownMcc, merchantsPerPage, searchMcc } from './card-cashback-picker.service';
+import TruncatedText from './truncated-text.vue';
 
 const sheetUrl = useStorage('card-cashback-picker:sheet-url', '');
 const sheetId = computed(() => getSheetId(sheetUrl.value));
@@ -152,11 +153,11 @@ const searchMerchants = () => loadMerchants(merchantQuery.value.trim(), 1);
       </template>
     </c-card>
 
-    <c-card v-if="data" title="Find an MCC" mt-4>
+    <c-card title="Find an MCC" mt-4>
       <div flex items-center gap-2>
         <c-input-text v-model:value="merchantQuery" placeholder="Merchant name, e.g. Grab" flex-1 @keyup.enter="searchMerchants" />
         <c-button :disabled="searching || !merchantQuery.trim()" @click="searchMerchants">
-          {{ searching ? 'Searching...' : 'Search' }}
+          Search
         </c-button>
       </div>
 
@@ -168,13 +169,24 @@ const searchMerchants = () => loadMerchants(merchantQuery.value.trim(), 1);
       </div>
       <template v-else-if="merchants">
         <c-table
+          class="merchants"
           mt-4
           :data="merchants.rows.map(({ name, code, cats }) => ({ name, category: cats[0] ?? '-', code }))"
           :headers="{ name: 'Merchant', category: 'Category', code: 'MCC' }"
           description="Merchants found"
         >
+          <template #name="{ value, row }">
+            <TruncatedText :text="value" />
+            <div class="phone-category">
+              <TruncatedText :text="row.category" />
+            </div>
+          </template>
+          <template #category="{ value }">
+            <TruncatedText :text="value" />
+          </template>
           <template #code="{ value }">
-            <c-button variant="text" :aria-label="`Check MCC ${value}`" @click="check.mcc = value">
+            <span v-if="!data">{{ value }}</span>
+            <c-button v-else variant="text" :aria-label="`Check MCC ${value}`" @click="check.mcc = value">
               {{ value }}
             </c-button>
           </template>
@@ -193,7 +205,7 @@ const searchMerchants = () => loadMerchants(merchantQuery.value.trim(), 1);
 
     <div v-if="sheetId" my-4 flex items-center gap-2>
       <c-button :disabled="loading" @click="refresh">
-        {{ loading ? 'Loading...' : 'Refresh' }}
+        Refresh
       </c-button>
       <c-button :href="`https://docs.google.com/spreadsheets/d/${sheetId}/edit`" target="_blank">
         Edit sheet
@@ -201,3 +213,49 @@ const searchMerchants = () => loadMerchants(merchantQuery.value.trim(), 1);
     </div>
   </div>
 </template>
+
+<style lang="less" scoped>
+// Fixed columns, so paging never re-wraps or resizes them
+.merchants {
+  :deep(table) {
+    table-layout: fixed;
+  }
+
+  :deep(th), :deep(td) {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  :deep(td) {
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  :deep(th:nth-child(1)) {
+    width: 46%;
+  }
+
+  :deep(th:nth-child(3)) {
+    width: 88px;
+  }
+
+  .phone-category {
+    display: none;
+    opacity: 0.6;
+  }
+
+  @media (max-width: 640px) {
+    :deep(th:nth-child(1)) {
+      width: auto;
+    }
+
+    :deep(th:nth-child(2)), :deep(td:nth-child(2)) {
+      display: none;
+    }
+
+    .phone-category {
+      display: block;
+    }
+  }
+}
+</style>

@@ -82,7 +82,7 @@ export async function fetchRates(sheetId: string) {
 }
 
 export interface Merchant { id: number; name: string; code: string; cats: string[] }
-export const merchantsPerPage = 5;
+export const merchantsPerPage = 10;
 
 // Goes through the proxy in vite.config.ts, as browsers cannot set the Referer header
 export async function searchMcc(query: string, page: number): Promise<{ total: number; rows: Merchant[] }> {
