@@ -185,8 +185,14 @@ const searchMerchants = () => loadMerchants(merchantQuery.value.trim(), 1);
             <TruncatedText :text="value" />
           </template>
           <template #code="{ value }">
-            <span v-if="!data">{{ value }}</span>
-            <c-button v-else variant="text" :aria-label="`Check MCC ${value}`" @click="check.mcc = value">
+            <!-- Also a button without a sheet, so rows keep the same height -->
+            <c-button
+              variant="text"
+              :disabled="!data"
+              :tabindex="data ? undefined : -1"
+              :aria-label="data ? `Check MCC ${value}` : undefined"
+              @click="check.mcc = value"
+            >
               {{ value }}
             </c-button>
           </template>
@@ -198,7 +204,7 @@ const searchMerchants = () => loadMerchants(merchantQuery.value.trim(), 1);
           :page-size="merchantsPerPage"
           :item-count="merchants.total"
           :disabled="searching"
-          @update:page="page => loadMerchants(searchedQuery, page)"
+          @update:page="(page: number) => loadMerchants(searchedQuery, page)"
         />
       </template>
     </c-card>
@@ -229,6 +235,12 @@ const searchMerchants = () => loadMerchants(merchantQuery.value.trim(), 1);
   :deep(td) {
     padding-top: 6px;
     padding-bottom: 6px;
+  }
+
+  // Nothing to check against yet, but it should read as plain text, not as greyed out
+  :deep(td .c-button.disabled) {
+    opacity: 1;
+    cursor: auto;
   }
 
   :deep(th:nth-child(1)) {
